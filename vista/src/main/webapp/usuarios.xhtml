@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Usuarios | Punto de Venta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <h:outputStylesheet library="" name="inventario.css"/>
+</h:head>
+
+<h:body>
+
+    <div class="layout">
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand-icon">
+                    <i class="pi pi-shop"></i>
+                </div>
+                <span class="brand-text">Punto de Venta</span>
+
+                <button type="button"
+                        class="sidebar-toggle"
+                        onclick="toggleSidebar()"
+                        title="Contraer menú">
+                    <i class="pi pi-bars"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">MENU PRINCIPAL</span>
+
+                <nav class="sidebar-nav">
+
+                    <a href="inventario.xhtml" class="nav-link active"
+                       title="Inventario">
+                        <i class="pi pi-box"></i>
+                        <span>Inventario</span>
+                    </a>
+
+                    <a href="usuarios.xhtml" class="nav-link"
+                       title="Usuarios">
+                        <i class="pi pi-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+
+                    <a href="proveedores.xhtml" class="nav-link"
+                       title="Proveedores">
+                        <i class="pi pi-truck"></i>
+                        <span>Proveedores</span>
+                    </a>
+
+                    <a href="movimientos.xhtml" class="nav-link"
+                       title="Movimientos">
+                        <i class="pi pi-sync"></i>
+                        <span>Movimientos</span>
+                    </a>
+
+                    <a href="configuracion.xhtml" class="nav-link"
+                       title="Configuración">
+                        <i class="pi pi-cog"></i>
+                        <span>Configuración</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <i class="pi pi-shield"></i>
+                <span class="footer-text">Menu de administrador</span>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <h:form id="formUsuario">
+
+                <p:growl id="growl"
+                         showDetail="true"
+                         life="3500"/>
+
+                <header class="topbar">
+
+                    <div class="topbar-left">
+                        <span class="breadcrumb">Gestion / Usuarios</span>
+                        <h1>Usuarios</h1>
+                        <p>Administra y consulta los usuarios registrados</p>
+                    </div>
+
+                    <div class="topbar-right">
+
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <i class="pi pi-user"></i>
+                            </div>
+
+                            <div class="user-details">
+                                <span class="user-label">Sesion activa</span>
+                                <strong>#{loginUI.usuarioLogeado.nombre}</strong>
+                            </div>
+                        </div>
+
+                        <p:commandButton icon="pi pi-sign-out"
+                                         title="Cerrar sesión"
+                                         action="#{loginUI.logout}"
+                                         immediate="true"
+                                         ajax="false"
+                                         styleClass="logout-button"/>
+
+                    </div>
+
+                </header>
+
+                <section class="content-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Usuarios</h2>
+                            <p>Consulta y gestiona los usuarios</p>
+                        </div>
+
+                        <p:commandButton value="Registrar usuario"
+                                         icon="pi pi-plus"
+                                         type="button"
+                                         onclick="PF('dlgAgregar').show()"
+                                         styleClass="add-button"/>
+                    </div>
+
+                    <div class="toolbar">
+
+                        <div class="search-container">
+
+                            <i class="pi pi-search"></i>
+
+                            <p:inputText id="busqueda"
+                                         value="#{usuarioBean.busqueda}"
+                                         placeholder="Buscar por codigo o nombre"
+                                         styleClass="search-input"
+                                         onkeypress="if(event.keyCode === 13){return false;}"/>
+
+                            <p:commandButton icon="pi pi-search"
+                                             title="Buscar usuario"
+                                             action="#{usuarioBean.buscarUsuario()}"
+                                             process="@this busqueda"
+                                             update="tablaInventario growl"
+                                             styleClass="search-button"/>
+
+                        </div>
+
+                        <p:commandButton value="Actualizar"
+                                         icon="pi pi-refresh"
+                                         action="#{usuarioBean.regrescar()}"
+                                         process="@this"
+                                         update="tablaInventario growl"
+                                         styleClass="refresh-button"/>
+
+                    </div>
+                    <div class="table-container">
+
+                        <p:dataTable id="tablaUsuarios"
+                                     value="#{usuarioBean.listaUsuarios}"
+                                     var="usuario"
+                                     selection="#{usuarioBean.usuarioSeleccionado}"
+                                     selectionMode="single"
+                                     rowKey="#{usuario.id}"
+                                     paginator="true"
+                                     rows="10"
+                                     paginatorPosition="bottom"
+                                     emptyMessage="No hay Usuarios registrados."
+                                     reflow="true"
+                                     styleClass="inventory-table">
+
+                            <p:ajax event="rowSelect"
+                                    update="tablaUsuarios"/>
+
+                            <p:ajax event="rowUnselect"
+                                    update="tablaUsuarios"/>
+
+
+                            <p:column headerText="Identificador"
+                                      sortBy="#{usuario.identificador}">
+                                <span class="user-code">
+                                    #{usuario.identificador}
+                                </span>
+                            </p:column>
+
+
+                            <p:column headerText="Usuario"
+                                      sortBy="#{usuario.nombre}">
+                                <h:outputText value="#{usuario.nombre}"
+                                              styleClass="user-name"/>
+                            </p:column>
+
+
+                            <p:column headerText="Contraseña">
+                                <h:outputText value="#########"/>
+                            </p:column>
+
+
+                            <p:column headerText="rol de usuario">
+                                <h:outputText value="#{usuario.rol}"
+                                              style="#{usuario.rol eq 'ADMINISTRADOR' ? 'color: blue; font-weight: bold;' : ''}" />
+                            </p:column>
+
+                            <p:column headerText="Acciones"
+                                      styleClass="actions-column">
+
+                                <div class="action-buttons">
+
+                                    <p:commandButton icon="pi pi-pencil"
+                                                     title="Editar producto"
+                                                     action="#{usuarioBean.prepararModificacion(usuario)}"
+                                                     process="@this"
+                                                     update=":formUsuario:formModificar :formUsuario:growl"
+                                                     oncomplete="if (!args.validationFailed) PF('dlgModificar').show()"
+                                                     styleClass="icon-button edit-icon"/>
+
+                                    <p:commandButton icon="pi pi-trash"
+                                                     title="Eliminar producto"
+                                                     action="#{usuarioBean.eliminarUsuario(usuario)}"
+                                                     process="@this"
+                                                     update=":formUsuario:growl"
+                                                     oncomplete="PF('confirmDialog').show()"
+                                                     styleClass="icon-button delete-icon"/>
+
+                                </div>
+
+                            </p:column>
+
+                        </p:dataTable>
+
+                    </div>
+
+                </section>
+
+
+                <p:dialog header="Registrar usuario"
+                          widgetVar="dlgAgregar"
+                          modal="true"
+                          responsive="true"
+                          resizable="false"
+                          closable="true"
+                          width="500"
+                          styleClass="custom-dialog">
+
+                    <div class="dialog-description">
+                        Ingrese todos los datos necesarios para registrar el usuario
+                    </div>
+
+                    <p:outputPanel id="formAgregar">
+
+                        <div class="dialog-form">
+
+                            <div class="form-field">
+                                <p:outputLabel for="nuevoNombre"
+                                               value="Nombre del usuario"/>
+                                <p:inputText id="nuevoNombre"
+                                             value="#{usuarioBean.usuario.nombre}"
+                                             required="true"
+                                             requiredMessage="Ingresa el nombre del usuario"
+                                             placeholder="Ej. Eduardo..."/>
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel for="nuevopassword"
+                                               value="Contraseña"/>
+                                <p:inputText id="nuevopassword"
+                                             value="#{usuarioBean.usuario.password}"
+                                             required="true"
+                                             requiredMessage="Ingrese una contraseña para el usuario"
+                                             />
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel for="rolUsuario"
+                                               value="Rol"/>
+                                <p:selectOneMenu id="rolUsuario"
+                                                 value="#{usuarioBean.usuario.rol}"
+                                                 required="true"
+                                                 requiredMessage="Selecciona un rol para el usuario.">
+
+                                    <f:selectItem itemLabel="Seleccione un rol."
+                                                  itemValue="#{null}"
+                                                  noSelectionOption="true"/>
+
+                                    <f:selectItems value="#{usuarioBean.roles}"
+                                                   var="rol"
+                                                   itemLabel="#{rol}"
+                                                   itemValue="#{rol}"/>
+
+                                </p:selectOneMenu>
+                            </div>
+
+
+
+                        </div>
+
+                        <div class="dialog-actions">
+
+                            <p:commandButton value="Cancelar"
+                                             type="button"
+                                             onclick="PF('dlgAgregar').hide()"
+                                             styleClass="cancel-button"/>
+
+                            <p:commandButton value="Registrar Usuario"
+                                             icon="pi pi-check"
+                                             action="#{usuarioBean.registrar()}"
+                                             process="@this formAgregar"
+                                             update="growl tablaUsuarios"
+                                             oncomplete="if (!args.validationFailed) PF('dlgAgregar').hide()"
+                                             styleClass="save-button"/>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                </p:dialog>
+
+
+                <p:dialog header="Editar Usuario"
+                          widgetVar="dlgModificar"
+                          modal="true"
+                          responsive="true"
+                          resizable="false"
+                          width="500"
+                          styleClass="custom-dialog">
+
+                    <p:outputPanel id="formModificar">
+
+                        <div class="dialog-description">
+                            Modificacion del Usuario
+                        </div>
+
+                        <h:panelGroup layout="block"
+                                      styleClass="dialog-form"
+                                      rendered="#{not empty usuarioBean.usuarioSeleccionado}">
+
+
+
+
+                            <div class="form-field">
+                                <p:outputLabel value="Nombre del producto"/>
+                                <p:inputText
+                                        value="#{usuarioBean.usuarioSeleccionado.nombre}"
+                                        required="true"
+                                        requiredMessage="Ingresa el nombre del usuario"/>
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel value="Contraseña"/>
+                                <p:inputText
+                                        value="#{usuarioBean.usuarioSeleccionado.password}"
+                                        required="true"
+                                        requiredMessage="Ingrese una contraseña al usuario."/>
+                            </div>
+                        </h:panelGroup>
+
+                        <div class="dialog-actions">
+
+                            <p:commandButton value="Cancelar"
+                                             type="button"
+                                             onclick="PF('dlgModificar').hide()"
+                                             styleClass="cancel-button"/>
+
+                            <p:commandButton value="Guardar cambios"
+                                             icon="pi pi-check"
+                                             action="#{usuarioBean.guardarModificacion()}"
+                                             process="@this formModificar"
+                                             update="tablaInventario growl"
+                                             oncomplete="if (!args.validationFailed) PF('dlgModificar').hide()"
+                                             styleClass="save-button"/>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                </p:dialog>
+
+                <p:confirmDialog header="Eliminar producto"
+                                 widgetVar="confirmDialog"
+                                 modal="true"
+                                 showEffect="fade"
+                                 hideEffect="fade"
+                                 responsive="true"
+                                 width="400"
+                                 message="= ¿Segur@ que desea eliminar el usuario seleccionado? Es una accion irreversible"
+                                 icon="pi pi-exclamation-triangle">
+
+                    <div class="dialog-actions">
+
+                        <p:commandButton value="Cancelar"
+                                         type="button"
+                                         onclick="PF('confirmDialog').hide()"
+                                         styleClass="cancel-button"/>
+
+                        <p:commandButton value="Sí, eliminar"
+                                         icon="pi pi-trash"
+                                         action="#{InventarioBean.eliminarProducto}"
+                                         process="@this"
+                                         update="tablaInventario growl"
+                                         oncomplete="PF('confirmDialog').hide()"
+                                         styleClass="delete-confirm-button"/>
+
+                    </div>
+
+                </p:confirmDialog>
+
+            </h:form>
+
+        </main>
+
+    </div>
+
+
+    <h:outputScript target="body">
+        function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('collapsed');
+        }
+    </h:outputScript>
+
+</h:body>
+</html>

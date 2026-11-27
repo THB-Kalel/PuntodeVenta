@@ -89,6 +89,11 @@ public class UsuarioBean implements Serializable {
         }
     }
 
+    public void regrescar(){
+        this.busqueda = null;
+        cargarUsuarios();
+    }
+
     public void eliminarUsuario(Usuario user) {
         try {
             facade.eliminarUsuario(user.getId());

@@ -51,7 +51,7 @@ public class UsuarioDAO {
 
     public List<Usuario> listar() throws Exception {
         List<Usuario> lista = new ArrayList<>();
-        String sql = "SELECT idusuario, nombre, password, rol FROM usuario";
+        String sql = "SELECT idusuario,identificador, nombre, password, rol FROM usuario";
 
         try (Connection con = ConnectionManager.getConnection();
              Statement st = con.createStatement();
@@ -60,6 +60,7 @@ public class UsuarioDAO {
             while (rs.next()) {
                 Usuario u = new Usuario();
                 u.setId(rs.getInt("idusuario"));
+                u.setIdentificador(rs.getString("identificador"));
                 u.setNombre(rs.getString("nombre"));
                 u.setPassword(rs.getString("password"));
                 u.setRol(Rol.valueOf(rs.getString("rol")));
