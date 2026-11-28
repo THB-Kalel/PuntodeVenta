@@ -118,17 +118,19 @@
 
                 <section class="content-section">
 
+
+
                     <div class="section-heading">
                         <div>
                             <h2>Usuarios</h2>
                             <p>Consulta y gestiona los usuarios</p>
                         </div>
 
-                        <p:commandButton value="Registrar usuario"
+                        <p:commandButton value="Registrar Usuario"
                                          icon="pi pi-plus"
                                          type="button"
                                          onclick="PF('dlgAgregar').show()"
-                                         styleClass="add-button"/>
+                                         styleClass="save-button"/>
                     </div>
 
                     <div class="toolbar">
@@ -147,7 +149,7 @@
                                              title="Buscar usuario"
                                              action="#{usuarioBean.buscarUsuario()}"
                                              process="@this busqueda"
-                                             update="tablaInventario growl"
+                                             update="tablaUsuarios growl"
                                              styleClass="search-button"/>
 
                         </div>
@@ -156,7 +158,7 @@
                                          icon="pi pi-refresh"
                                          action="#{usuarioBean.regrescar()}"
                                          process="@this"
-                                         update="tablaInventario growl"
+                                         update="tablaUsuarios growl"
                                          styleClass="refresh-button"/>
 
                     </div>
@@ -371,7 +373,7 @@
                                              icon="pi pi-check"
                                              action="#{usuarioBean.guardarModificacion()}"
                                              process="@this formModificar"
-                                             update="tablaInventario growl"
+                                             update="tablaUsuarios growl"
                                              oncomplete="if (!args.validationFailed) PF('dlgModificar').hide()"
                                              styleClass="save-button"/>
 
@@ -400,9 +402,9 @@
 
                         <p:commandButton value="Sí, eliminar"
                                          icon="pi pi-trash"
-                                         action="#{InventarioBean.eliminarProducto}"
+                                         action="#{usuarioBean.eliminarProducto}"
                                          process="@this"
-                                         update="tablaInventario growl"
+                                         update="tablaUsuarios growl"
                                          oncomplete="PF('confirmDialog').hide()"
                                          styleClass="delete-confirm-button"/>
 
