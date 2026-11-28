@@ -9,14 +9,14 @@ import java.util.*;
 public class UsuarioDAO {
 
     public void insertar(Usuario u) throws Exception {
-        String sql = "INSERT INTO usuario(nombre, password, rol) VALUES(?,?,?)";
+        String sql = "INSERT INTO usuario(Identificador ,nombre, password, rol) VALUES(?,?,?,?)";
 
         try (Connection con = ConnectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setString(1, u.getNombre());
-            ps.setString(2, u.getPassword());
-            ps.setString(3, u.getRol().name());
+            ps.setString(1, u.getIdentificador());
+            ps.setString(2, u.getNombre());
+            ps.setString(3, u.getPassword());
+            ps.setString(4, u.getRol().name());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
