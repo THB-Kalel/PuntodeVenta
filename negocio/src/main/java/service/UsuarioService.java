@@ -93,7 +93,7 @@ public class UsuarioService {
     public List<Usuario> buscarUsuarios(String busqueda) throws Exception {
         List<Usuario> todos = usuarioDAO.listar();
         List<Usuario> resultados = new ArrayList<>();
-
+        System.out.print("Busqueda: " + busqueda);
         if (busqueda == null || busqueda.trim().isEmpty()) {
             return todos;
         }
@@ -101,8 +101,10 @@ public class UsuarioService {
         String query = busqueda.toLowerCase().trim();
 
         for (Usuario u : todos) {
+            System.out.println(u.getNombre());
             if ((u.getNombre() != null && u.getNombre().toLowerCase().contains(query)) ||
-                    String.valueOf(u.getId()).equals(query)) {
+                    u.getIdentificador().toLowerCase().contains(query)) {
+                System.out.println("Se agrega: " + u.getNombre());
                 resultados.add(u);
             }
         }

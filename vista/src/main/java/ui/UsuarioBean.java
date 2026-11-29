@@ -102,16 +102,12 @@ public class UsuarioBean implements Serializable {
         }
     }
 
-    public void buscarUsuario() {
+    public void buscarUsuario() throws Exception {
         if (busqueda == null || busqueda.trim().isEmpty()) {
             cargarUsuarios();
             return;
         }
-        try {
-            this.listaUsuarios = facade.buscarUsuarios(busqueda);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        listaUsuarios = facade.buscarUsuarios(busqueda);
     }
 
     public void prepararModificacion(Usuario user) {
