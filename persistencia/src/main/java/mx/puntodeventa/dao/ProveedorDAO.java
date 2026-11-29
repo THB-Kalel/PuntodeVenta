@@ -8,19 +8,28 @@ import java.util.*;
 public class ProveedorDAO {
 
     public void insertar(Proveedor p) throws Exception {
-        String sql = "INSERT INTO proveedor(nombre, contacto, marca) VALUES(?,?,?)";
+        String sql = "INSERT INTO proveedor(identificador, nombre, contacto, marca) VALUES('', ?, ?, ?)";
 
         try (Connection con = ConnectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getContacto());
-            ps.setString(3,p.getMarca());
+            ps.setString(3, p.getMarca());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
-                    p.setId(rs.getInt(1));
+                    int idGenerado = rs.getInt(1);
+                    p.setId(idGenerado);
+                    String ident = String.format("prv%03d", idGenerado);
+                    p.setIdentificador(ident);
+
+                    try (PreparedStatement psUpd = con.prepareStatement("UPDATE proveedor SET identificador=? WHERE idproveedor=?")) {
+                        psUpd.setString(1, ident);
+                        psUpd.setInt(2, idGenerado);
+                        psUpd.executeUpdate();
+                    }
                 }
             }
         }

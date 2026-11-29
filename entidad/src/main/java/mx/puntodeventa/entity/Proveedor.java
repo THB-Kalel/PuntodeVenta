@@ -1,32 +1,41 @@
 package mx.puntodeventa.entity;
 
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
-
-import java.io.Serializable;
 
 @Entity
 @Table(name = "proveedor")
-public class Proveedor{
+public class Proveedor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idproveedor")
     private Integer id;
+
+    @Column(name = "identificador")
+    private String identificador;
 
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
     @Column(name = "contacto", nullable = false)
     private String contacto;
+
     @Column(name = "marca", nullable = true)
     private String marca;
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+    public String getIdentificador() {
+        return identificador;
+    }
+
+    public void setIdentificador(String identificador) {
+        this.identificador = identificador;
     }
 
     public String getNombre() {
