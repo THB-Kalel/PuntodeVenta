@@ -3,138 +3,52 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:p="http://primefaces.org/ui"
-      xmlns:f="jakarta.faces.core">
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
 
 <h:head>
-    <title>Refresqueria EVA</title>
-
-    <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1e3a8a);
-            color: white;
-        }
-
-        .barra-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: linear-gradient(90deg, #1e3a8a, #2563eb);
-            padding: 15px 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-        }
-
-        .titulo {
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .info {
-            color: #e0e7ff;
-            font-size: 14px;
-        }
-
-        .contenedor {
-            display: flex;
-            gap: 20px;
-        }
-
-        .panel-izq {
-            flex: 3;
-        }
-
-        .panel-der {
-            flex: 1;
-            background: rgba(255,255,255,0.08);
-            padding: 20px;
-            border-radius: 12px;
-        }
-
-        .btn {
-            background: #2563eb !important;
-            color: white !important;
-            border-radius: 8px !important;
-        }
-
-        .btn:hover {
-            background: #1e40af !important;
-        }
-
-        .btn-danger {
-            background: #ef4444 !important;
-        }
-
-        .btn-danger:hover {
-            background: #b91c1c !important;
-        }
-
-        .ui-datatable thead th {
-            background: #1e3a8a !important;
-            color: white !important;
-        }
-
-        .ui-datatable tbody tr:hover {
-            background: rgba(59,130,246,0.3) !important;
-        }
-
-        .total {
-            font-size: 28px;
-            font-weight: bold;
-            color: #38bdf8;
-        }
-
-        .box {
-            background: rgba(255,255,255,0.1);
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .btn-delete-row {
-            background: #ef4444 !important;
-            color: white !important;
-            border-radius: 6px !important;
-        }
-
-        .barra-busqueda {
-            margin-bottom: 15px;
-            width: 100%;
-        }
-
-
-        .ui-autocomplete {
-            width: 100%;
-        }
-        .ui-autocomplete-input {
-            width: 100% !important;
-            border-radius: 8px !important;
-            padding: 10px !important;
-        }
-    </style>
+    <title>Caja | Refresqueria EVA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="" name="caja.css"/>
 </h:head>
 
-<h:body>
+<h:body styleClass="theme-#{configuracionBean.tema}">
 
     <h:form id="formVenta">
 
-        <p:growl id="mensajes" showDetail="true" life="3000" />
+        <p:growl id="mensajes" showDetail="true" life="3500"/>
 
-        <div class="barra-top">
-            <span class="titulo">Punto de Venta</span>
-
-            <div>
-                <h:outputText value="Caja: #{ventaBean.cajaActual.idcaja}" class="info"/>
-                <br/>
-                <h:outputText value="Cajero: #{ventaBean.usuario.nombre}" class="info"/>
+        <!-- CABECERA SUPERIOR -->
+        <header class="caja-header">
+            <div class="brand-banner">
+                <h1>REFRESQUERIA EVA</h1>
             </div>
-        </div>
 
-        <div class="contenedor">
+            <div class="session-card">
+                <div class="session-item">
+                    <span>Hora</span>
+                    <strong id="relojCaja">#{ventaBean.horaActual}</strong>
+                </div>
 
-            <div class="panel-izq">
+                <div class="session-item">
+                    <span>Caja ##{ventaBean.cajaActual.idcaja}</span>
+                    <strong>#{ventaBean.usuario.nombre}</strong>
+                </div>
 
-                <div class="barra-busqueda">
+                <div class="session-item">
+                    <span>Fecha</span>
+                    <strong>#{ventaBean.fechaActual}</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- ÁREA DE TRABAJO -->
+        <div class="caja-workspace">
+
+            <!-- COLUMNA IZQUIERDA: BUSCADOR + TABLA -->
+            <div class="caja-left">
+
+                <div class="search-box-wrapper">
                     <p:autoComplete id="buscadorProducto"
                                     value="#{ventaBean.idProductoSeleccionado}"
                                     completeMethod="#{ventaBean.sugerirProductos}"
@@ -143,165 +57,261 @@
                                     itemValue="#{prod.idProducto}"
                                     forceSelection="true"
                                     minQueryLength="1"
-                                    placeholder="Busca por Nombre o ID (Ej. Gall...)"
+                                    placeholder="Buscar producto por nombre o ID..."
                                     emptyMessage="Producto no encontrado"
                                     scrollHeight="250">
 
-                        <p:ajax event="itemSelect" listener="#{ventaBean.agregarProducto}" update="@form" />
+                        <p:ajax event="itemSelect"
+                                listener="#{ventaBean.agregarProducto}"
+                                update="@form"/>
 
                         <p:column>
-                            <h:outputText value="#{prod.nombreProducto}" />
+                            <h:outputText value="##{prod.idProducto}" styleClass="code-link"/>
                         </p:column>
 
                         <p:column>
-                            <h:outputText value="$#{prod.precio}" />
+                            <h:outputText value="#{prod.nombreProducto}"/>
+                        </p:column>
+
+                        <p:column>
+                            <h:outputText value="$#{prod.precio}"/>
                         </p:column>
 
                         <p:column>
                             <h:outputText value="#{prod.stock > 0 ? 'Stock: ' : '¡AGOTADO!'}"
-                                          style="font-weight: bold; color: #{prod.stock > 0 ? '#22c55e' : '#ef4444'};" />
-                            <h:outputText value="#{prod.stock}" rendered="#{prod.stock > 0}" style="font-weight: bold; color: #22c55e;"/>
+                                          style="font-weight: bold; color: #{prod.stock > 0 ? '#16a34a' : '#ef4444'};"/>
+                            <h:outputText value="#{prod.stock}"
+                                          rendered="#{prod.stock > 0}"
+                                          style="font-weight: bold; color: #16a34a;"/>
                         </p:column>
 
                     </p:autoComplete>
                 </div>
 
-                <p:dataTable value="#{ventaBean.listaDetalle}" var="item" id="tablaDetalle" emptyMessage="No hay articulos agregados">
+                <div class="products-card">
+                    <div class="products-card-header">
+                        <div>
+                            <h2>Productos agregados</h2>
+                            <p>Detalle de los productos de la venta</p>
+                        </div>
+                        <span class="products-badge">
+                            #{ventaBean.totalProductos} productos
+                        </span>
+                    </div>
 
-                    <p:column headerText="Producto">
-                        #{item.producto.nombre}
-                    </p:column>
+                    <p:dataTable id="tablaDetalle"
+                                 value="#{ventaBean.listaDetalle}"
+                                 var="item"
+                                 emptyMessage="Aún no hay productos agregados a la venta."
+                                 styleClass="eva-table">
 
-                    <p:column headerText="Precio">
-                        <h:outputText value="#{item.precioUnitario}">
-                            <f:convertNumber type="currency"/>
-                        </h:outputText>
-                    </p:column>
 
-                    <p:column headerText="Cantidad">
-                        #{item.cantidad}
-                    </p:column>
 
-                    <p:column headerText="Subtotal">
-                        <h:outputText value="#{item.precioUnitario * item.cantidad}">
-                            <f:convertNumber type="currency"/>
-                        </h:outputText>
-                    </p:column>
+                        <p:column headerText="ID" style="width: 90px;">
+                            <span class="code-link">#{item.producto.id}</span>
+                        </p:column>
 
-                    <p:column style="width:60px; text-align:center;">
-                        <p:commandButton icon="pi pi-trash"
-                                         action="#{ventaBean.eliminar(item)}"
-                                         update="@form"
-                                         styleClass="btn-delete-row ui-button-rounded ui-button-sm"/>
-                    </p:column>
+                        <p:column headerText="Nombre del producto">
+                            <h:outputText value="#{item.producto.nombre}"/>
+                        </p:column>
 
-                </p:dataTable>
+                        <p:column headerText="Cantidad" style="width: 110px; text-align: center;">
+                            <h:outputText value="#{item.cantidad}"/>
+                        </p:column>
 
-                <div style="margin-top:15px;">
-                    <p:commandButton value="Corte de caja" styleClass="btn-danger" action="#{ventaBean.validarCorteCaja()}"
-                                     onclick="PF('dlgCorte').show();"/>
-                    <p:commandButton value="Cancelar Venta" styleClass="btn-danger" onclick="PF('dlgConf').show();" type="button" update="@form"/>
+                        <p:column headerText="Precio" style="width: 130px; text-align: right;">
+                            <h:outputText value="#{item.precioUnitario}">
+                                <f:convertNumber pattern="$ #,##0.00"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column style="width: 50px; text-align: center;">
+                            <p:commandButton icon="pi pi-trash"
+                                             title="Quitar producto"
+                                             action="#{ventaBean.eliminar(item)}"
+                                             update="@form"
+                                             styleClass="btn-row-delete ui-button-rounded ui-button-sm"/>
+                        </p:column>
+
+                    </p:dataTable>
+
+                    <div class="products-card-footer">
+                        <span class="summary-count">
+                            #{ventaBean.totalProductos} productos · #{ventaBean.totalUnidades} unidades
+                        </span>
+                        <span class="footer-note">
+                            Precios por unidad
+                        </span>
+                    </div>
+                </div>
+
+                <div class="bottom-admin-bar">
+                    <p:commandButton value="Corte de caja"
+                                     icon="pi pi-lock"
+                                     type="button"
+                                     onclick="PF('dlgCorte').show();"
+                                     styleClass="btn-corte"/>
                 </div>
 
             </div>
 
-            <div class="panel-der">
+            <!-- COLUMNA DERECHA: RESUMEN DE LA COMPRA -->
+            <aside class="summary-panel">
 
-                <h3>Resumen</h3>
-
-                <p>Total:</p>
-                <div class="total">
-                    <h:outputText value="#{ventaBean.total}">
-                        <f:convertNumber type="currency"/>
-                    </h:outputText>
+                <h3>Resumen de la compra</h3>
+                <div class="summary-subtitle">
+                    #{ventaBean.totalProductos} productos · #{ventaBean.totalUnidades} unidades
                 </div>
 
-                <br/>
+                <div class="summary-items-list">
+                    <ui:repeat value="#{ventaBean.listaDetalle}" var="det">
+                        <div class="summary-item-row">
+                            <span>#{det.producto.nombre} x #{det.cantidad}</span>
+                            <strong>
+                                <h:outputText value="#{det.precioUnitario * det.cantidad}">
+                                    <f:convertNumber pattern="#,##0.00 '$'"/>
+                                </h:outputText>
+                            </strong>
+                        </div>
+                    </ui:repeat>
 
-                <p>Dinero recibido</p>
+                    <h:outputText value="Sin artículos en el carrito"
+                                  rendered="#{empty ventaBean.listaDetalle}"
+                                  style="font-size: 12.5px; color: #64748b; font-style: italic;"/>
+                </div>
+                <div class="reference-rate">
+                    Conversión de referencia<br/>
+                    <strong>1 USD = #{configuracionBean.tipoCambioFormateado} MXN</strong>
+                </div>
 
-                <p:inputNumber value="#{ventaBean.dineroRecibido}"
-                               decimalPlaces="2"
-                               style="width:100%;">
+                <!-- BLOQUE AZUL OSCURO TOTAL -->
+                <div class="total-dark-box">
+                    <span class="total-label">TOTAL</span>
+                    <div class="total-amounts">
+                        <div class="amount-mxn">
+                            <h:outputText value="#{ventaBean.total}">
+                                <f:convertNumber pattern="$#,##0.00"/>
+                            </h:outputText>
+                        </div>
+                        <span class="currency-tag">MXN</span>
+                        <div class="amount-usd">
+                            <h:outputText value="#{ventaBean.totalEnUsd}">
+                                <f:convertNumber pattern="'USD $'#,##0.00"/>
+                            </h:outputText>
+                        </div>
+                    </div>
+                </div>
 
-                    <p:ajax event="keyup"
-                            listener="#{ventaBean.calcularCambio}"
-                            update="cambioBox"/>
+                <!-- CAMPOS DE PAGO (PESOS Y DÓLARES) -->
+                <div class="payment-inputs-box">
+                    <div class="pay-field">
+                        <label>Pago en Pesos (MXN)</label>
+                        <p:inputNumber value="#{ventaBean.dineroRecibido}"
+                                       decimalPlaces="2"
+                                       minValue="0"
+                                       symbol="$ ">
+                            <p:ajax event="keyup"
+                                    listener="#{ventaBean.calcularCambio}"
+                                    update="cambioBox"/>
+                        </p:inputNumber>
+                    </div>
 
-                </p:inputNumber>
+                    <div class="pay-field">
+                        <label>Pago en Dólares (USD)</label>
+                        <p:inputNumber value="#{ventaBean.dineroRecibidoUsd}"
+                                       decimalPlaces="2"
+                                       minValue="0"
+                                       symbol="USD $ "
+                                       disabled="#{ventaBean.tipoCambioActual le 0}">
+                            <p:ajax event="keyup"
+                                    listener="#{ventaBean.calcularCambio}"
+                                    update="cambioBox"/>
+                        </p:inputNumber>
+                    </div>
 
-                <br/><br/>
+                    <h:panelGroup id="cambioBox" layout="block" styleClass="change-row">
+                        <span>Cambio (MXN):</span>
+                        <strong>
+                            <h:outputText value="#{ventaBean.cambio}">
+                                <f:convertNumber pattern="$#,##0.00"/>
+                            </h:outputText>
+                        </strong>
+                    </h:panelGroup>
+                </div>
 
-                <p>Cambio</p>
-
-                <h:panelGroup id="cambioBox" layout="block" styleClass="box">
-
-                    <h:outputText value="#{ventaBean.cambio}">
-                        <f:convertNumber type="currency"/>
-                    </h:outputText>
-
-                </h:panelGroup>
-
-                <br/>
-                <p:commandButton value="Cobrar"
+                <p:commandButton value="Realizar compra"
                                  action="#{ventaBean.cobrar}"
                                  update="@form"
-                                 styleClass="btn"
-                                 style="width:100%;"/>
+                                 styleClass="btn-realizar"/>
 
-            </div>
+                <p:commandButton value="Cancelar compra"
+                                 type="button"
+                                 onclick="PF('dlgConf').show();"
+                                 styleClass="btn-cancelar-compra"/>
+
+            </aside>
 
         </div>
-        <p:dialog
-                header="Validación Administrativa"
-                widgetVar="dlgCorte"
-                modal="true"
-                closable="false"
-                resizable="false"
-                width="400"
-                closeOnEscape="true">
+
+        <!-- MODAL CORTE DE CAJA -->
+        <p:dialog header="Validación Administrativa"
+                  widgetVar="dlgCorte"
+                  modal="true"
+                  closable="true"
+                  resizable="false"
+                  width="400"
+                  closeOnEscape="true">
             <h:panelGrid columns="1" style="width:100%; gap:10px;">
                 <p:outputLabel value="Nombre del administrador"/>
-                <p:inputText
-                        value="#{ventaBean.adminNombre}"
-                        style="width:100%;" />
+                <p:inputText value="#{ventaBean.adminNombre}" style="width:100%;"/>
+
                 <p:outputLabel value="Contraseña"/>
-                <p:password
-                        value="#{ventaBean.adminPassword}"
-                        feedback="false"
-                        style="width:100%;" />
-                <p:commandButton
-                        value="Aceptar"
-                        action="#{ventaBean.validarCorteCaja}"
-                        update="@form mensajes"
-                        ajax="false"
-                        styleClass="btn"/>
-                <h:outputText
-                        value="Una vez aceptado se cerrará la sesión actual y se redireccionará al inicio de sesión."
-                        style="font-size:12px; color:#cbd5e1;"/>
+                <p:password value="#{ventaBean.adminPassword}" feedback="false" style="width:100%;"/>
+
+                <p:commandButton value="Aceptar"
+                                 action="#{ventaBean.validarCorteCaja}"
+                                 update="@form mensajes"
+                                 ajax="false"
+                                 styleClass="btn-realizar"
+                                 style="margin-top:8px;"/>
+
+                <h:outputText value="Una vez aceptado se cerrará la sesión actual y se redireccionará al inicio de sesión."
+                              style="font-size:12px; color:#64748b;"/>
             </h:panelGrid>
         </p:dialog>
-        <p:dialog
-        header="Confirmacion de operacion"
-        widgetVar="dlgConf"
-        modal="true"
-        closable="false"
-        minimizable="false"
-        closeOnEscape="true"
-        width="300">
-            <h:panelGrid columns="1" style="width:100%; gap:10px;">
-            <p:outputLabel value="¿Desea cancelar la operacion?"/>
-                <p:commandButton
-                    value="Aceptar"
-                    action="#{ventaBean.cancelarVenta()}"
-                    update="@form mensajes"
-                ajax="false"
-                styleClass="btn"/>
 
-
+        <!-- MODAL CANCELAR COMPRA -->
+        <p:dialog header="Confirmación de operación"
+                  widgetVar="dlgConf"
+                  modal="true"
+                  closable="true"
+                  resizable="false"
+                  closeOnEscape="true"
+                  width="340">
+            <h:panelGrid columns="1" style="width:100%; gap:12px;">
+                <p:outputLabel value="¿Desea cancelar la compra actual y limpiar el carrito?"/>
+                <p:commandButton value="Sí, cancelar compra"
+                                 action="#{ventaBean.cancelarVenta()}"
+                                 update="@form mensajes"
+                                 oncomplete="PF('dlgConf').hide()"
+                                 styleClass="btn-realizar"/>
             </h:panelGrid>
         </p:dialog>
+
     </h:form>
+
+    <!-- Reloj en tiempo real en la cabecera -->
+    <h:outputScript target="body">
+        function actualizarReloj() {
+        const el = document.getElementById('relojCaja');
+        if (!el) return;
+        const ahora = new Date();
+        const hh = String(ahora.getHours()).padStart(2, '0');
+        const mm = String(ahora.getMinutes()).padStart(2, '0');
+        el.textContent = hh + ':' + mm;
+        }
+        setInterval(actualizarReloj, 15000);
+    </h:outputScript>
 
 </h:body>
 </html>
