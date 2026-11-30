@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Configuracion | Punto de Venta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <h:outputStylesheet library="" name="inventario.css"/>
+    <h:outputStylesheet library="" name="configuracion.css"/>
+</h:head>
+
+<h:body styleClass="theme-#{configuracionBean.tema}">
+
+    <div class="layout">
+
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand-icon">
+                    <i class="pi pi-shop"></i>
+                </div>
+
+                <span class="brand-text">Punto de Venta</span>
+
+                <button type="button"
+                        class="sidebar-toggle"
+                        onclick="toggleSidebar()"
+                        title="Contraer menú">
+                    <i class="pi pi-bars"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">MENU PRINCIPAL</span>
+
+                <nav class="sidebar-nav">
+
+                    <a href="Inventario.xhtml" class="nav-link"
+                       title="Inventario">
+                        <i class="pi pi-box"></i>
+                        <span>Inventario</span>
+                    </a>
+
+                    <a href="usuarios.xhtml" class="nav-link"
+                       title="Usuarios">
+                        <i class="pi pi-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+
+                    <a href="proveedores.xhtml" class="nav-link"
+                       title="Proveedores">
+                        <i class="pi pi-truck"></i>
+                        <span>Proveedores</span>
+                    </a>
+
+                    <a href="movimientos.xhtml" class="nav-link"
+                       title="Movimientos">
+                        <i class="pi pi-sync"></i>
+                        <span>Movimientos</span>
+                    </a>
+
+                    <a href="configuracion.xhtml"
+                       class="nav-link active"
+                       title="Configuración">
+                        <i class="pi pi-cog"></i>
+                        <span>Configuración</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <i class="pi pi-shield"></i>
+                <span class="footer-text">Menu de administrador</span>
+            </div>
+
+        </aside>
+
+
+        <main class="main-content">
+            <h:form id="formConfiguracion">
+
+                <p:messages id="mensajes"
+                            showDetail="true"
+                            closable="true"/>
+
+                <header class="topbar">
+
+                    <div class="topbar-left">
+                        <span class="breadcrumb">
+                            Administracion / Configuracion
+                        </span>
+
+                        <h1>Configuracion</h1>
+
+                        <p>
+                            Personaliza la apariencia y los parametros
+                            generales del punto de venta.
+                        </p>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <i class="pi pi-user"></i>
+                            </div>
+
+                            <div class="user-details">
+                                <span class="user-label">Sesion actual</span>
+                                <strong>Administrador</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                </header>
+
+                <section class="content-section config-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>
+                                <i class="pi pi-palette"></i>
+                                Apariencia y temas
+                            </h2>
+
+                            <p>
+                                Selecciona el esquema de colores que utilizara
+                                todo el sistema.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="theme-grid">
+
+                        <p:commandLink
+                                process="@this"
+                                update="@form"
+                                styleClass="theme-card-link">
+
+                            <f:setPropertyActionListener
+                                    target="#{configuracionBean.tema}"
+                                    value="azul"/>
+
+                            <div class="theme-card #{configuracionBean.tema eq 'azul' ? 'selected' : ''}">
+
+                                <div class="theme-preview theme-blue">
+
+                                    <div class="preview-sidebar">
+                                        <div class="preview-logo"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line active"></div>
+                                        <div class="preview-line"></div>
+                                    </div>
+
+                                    <div class="preview-content">
+                                        <div class="preview-header"></div>
+                                        <div class="preview-boxes">
+                                            <div></div>
+                                            <div></div>
+                                        </div>
+                                        <div class="preview-table"></div>
+                                    </div>
+
+                                </div>
+
+                                <div class="theme-information">
+                                    <div class="theme-name">
+                                        <div>
+                                            <strong>Azul Clasico</strong>
+                                            <span>Estilo original del sistema</span>
+                                        </div>
+
+                                        <span class="theme-check">
+                                            <i class="pi pi-check"></i>
+                                        </span>
+                                    </div>
+
+                                    <div class="theme-colors">
+                                        <span style="background:#172554"></span>
+                                        <span style="background:#2563eb"></span>
+                                        <span style="background:#dbeafe"></span>
+                                        <span style="background:#f4f6fb"></span>
+                                    </div>
+
+                                    <span class="theme-status">Tema predeterminado</span>
+                                </div>
+
+                            </div>
+                        </p:commandLink>
+
+                        <p:commandLink
+                                process="@this"
+                                update="@form"
+                                styleClass="theme-card-link">
+
+                            <f:setPropertyActionListener
+                                    target="#{configuracionBean.tema}"
+                                    value="cereza"/>
+
+                            <div class="theme-card #{configuracionBean.tema eq 'cereza' ? 'selected' : ''}">
+
+                                <div class="theme-preview theme-cherry">
+
+                                    <div class="preview-sidebar">
+                                        <div class="preview-logo"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line active"></div>
+                                        <div class="preview-line"></div>
+                                    </div>
+
+                                    <div class="preview-content">
+                                        <div class="preview-header"></div>
+                                        <div class="preview-boxes">
+                                            <div></div>
+                                            <div></div>
+                                        </div>
+                                        <div class="preview-table"></div>
+                                    </div>
+
+                                </div>
+
+                                <div class="theme-information">
+                                    <div class="theme-name">
+                                        <div>
+                                            <strong>Cherry Cereza</strong>
+                                            <span>Rosa cereza y tonos suaves</span>
+                                        </div>
+
+                                        <span class="theme-check">
+                                            <i class="pi pi-check"></i>
+                                        </span>
+                                    </div>
+
+                                    <div class="theme-colors">
+                                        <span style="background:#831843"></span>
+                                        <span style="background:#e91e83"></span>
+                                        <span style="background:#fce7f3"></span>
+                                        <span style="background:#fdf2f8"></span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </p:commandLink>
+
+                        <p:commandLink
+                                process="@this"
+                                update="@form"
+                                styleClass="theme-card-link">
+
+                            <f:setPropertyActionListener
+                                    target="#{configuracionBean.tema}"
+                                    value="oscuro"/>
+
+                            <div class="theme-card #{configuracionBean.tema eq 'oscuro' ? 'selected' : ''}">
+
+                                <div class="theme-preview theme-dark">
+
+                                    <div class="preview-sidebar">
+                                        <div class="preview-logo"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line active"></div>
+                                        <div class="preview-line"></div>
+                                    </div>
+
+                                    <div class="preview-content">
+                                        <div class="preview-header"></div>
+                                        <div class="preview-boxes">
+                                            <div></div>
+                                            <div></div>
+                                        </div>
+                                        <div class="preview-table"></div>
+                                    </div>
+
+                                </div>
+
+                                <div class="theme-information">
+                                    <div class="theme-name">
+                                        <div>
+                                            <strong>Dark Graphite</strong>
+                                            <span>Grises oscuros y estilo moderno</span>
+                                        </div>
+
+                                        <span class="theme-check">
+                                            <i class="pi pi-check"></i>
+                                        </span>
+                                    </div>
+
+                                    <div class="theme-colors">
+                                        <span style="background:#18181b"></span>
+                                        <span style="background:#3f3f46"></span>
+                                        <span style="background:#71717a"></span>
+                                        <span style="background:#e4e4e7"></span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </p:commandLink>
+
+                    </div>
+
+                    <div class="theme-footer">
+                        <span>
+                            <i class="pi pi-info-circle"></i>
+                            Los cambios de apariencia se aplicaran globalmente
+                        </span>
+                    </div>
+
+                </section>
+
+
+                <section class="content-section config-section exchange-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>
+                                <i class="pi pi-dollar"></i>
+                                Tipo de cambio
+                            </h2>
+
+                            <p>
+                                Establece el valor del dolar estadounidense
+                                con respecto al peso mexicano.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="exchange-content">
+
+                        <div class="exchange-field">
+
+                            <p:outputLabel for="dollarValue"
+                                           value="Valor del dólar (USD a MXN)"/>
+
+                            <div class="currency-input">
+                                <span class="currency-symbol">$</span>
+
+                                <p:inputNumber id="dollarValue"
+                                               value="#{configuracionBean.tipoCambio}"
+                                               placeholder="18.50"
+                                               minValue="0.01"
+                                               decimalPlaces="2"
+                                               decimalSeparator="."
+                                               thousandSeparator=""
+                                               required="true"
+                                               requiredMessage="Ingresa el tipo de cambio."/>
+
+                                <span class="currency-code">MXN</span>
+                            </div>
+
+                            <span class="field-hint">
+                                Introduce el valor equivalente de 1 dolar
+                                estadounidense.
+                            </span>
+
+                        </div>
+
+                        <div class="exchange-example">
+
+                            <div class="example-icon">
+                                <i class="pi pi-calculator"></i>
+                            </div>
+
+                            <div>
+                                <span>Ejemplo de conversion</span>
+
+                                <strong>
+                                    10 USD =
+                                    <h:outputText
+                                            value="#{configuracionBean.tipoCambio * 10}">
+                                        <f:convertNumber minFractionDigits="2"
+                                                         maxFractionDigits="2"/>
+                                    </h:outputText>
+                                    MXN
+                                </strong>
+
+                                <small>
+                                    Calculado con el tipo de cambio configurado.
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="exchange-footer">
+                        <span>
+                            <i class="pi pi-info-circle"></i>
+                            El tipo de cambio se utiliza como referencia
+                            dentro del sistema.
+                        </span>
+
+                        <p:commandButton
+                                value="Guardar configuración"
+                                icon="pi pi-save"
+                                action="#{configuracionBean.guardarConfiguracion}"
+                                process="@form"
+                                ajax="false"
+                                styleClass="config-save-button"/>
+
+                    </div>
+
+                </section>
+
+            </h:form>
+        </main>
+
+    </div>
+
+    <script type="text/javascript">
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("collapsed");
+        }
+    </script>
+
+</h:body>
+</html>
