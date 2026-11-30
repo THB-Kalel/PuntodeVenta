@@ -13,6 +13,17 @@ public class ProveedorService {
         return dao.listar();
     }
 
+    public int generarID() throws Exception {
+        int numeroMayor = 0;
+        List<Proveedor> proveedores = dao.listar();
+        for(Proveedor p: proveedores){
+            if(p.getId() > numeroMayor){
+                numeroMayor = p.getId();
+            }
+        }
+        return numeroMayor + 1;
+    }
+
     public void registrar(String nombre, String numero, String marca) throws Exception {
 
         if(nombre.trim().isEmpty()){
@@ -25,7 +36,11 @@ public class ProveedorService {
         if(marca.trim().isEmpty()){
             throw new Exception("No deje espacios vacios");
         }
+
+        String identificador = "prov" + generarID();
+
         Proveedor provedor = new Proveedor();
+        provedor.setIdentificador(identificador);
         provedor.setNombre(nombre);
         provedor.setContacto(numero);
         provedor.setMarca(marca);

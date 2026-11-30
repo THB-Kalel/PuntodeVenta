@@ -8,14 +8,15 @@ import java.util.*;
 public class ProveedorDAO {
 
     public void insertar(Proveedor p) throws Exception {
-        String sql = "INSERT INTO proveedor(nombre, contacto, marca) VALUES(?,?,?)";
+        String sql = "INSERT INTO proveedor(identificador, nombre, contacto, marca) VALUES(?,?,?,?)";
 
         try (Connection con = ConnectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setString(1, p.getNombre());
-            ps.setString(2, p.getContacto());
-            ps.setString(3,p.getMarca());
+            ps.setString(1,p.getIdentificador());
+            ps.setString(2, p.getNombre());
+            ps.setString(3, p.getContacto());
+            ps.setString(4,p.getMarca());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -28,7 +29,7 @@ public class ProveedorDAO {
 
     public List<Proveedor> listar() throws Exception {
         List<Proveedor> lista = new ArrayList<>();
-        String sql = "SELECT idproveedor, nombre, contacto, marca FROM proveedor";
+        String sql = "SELECT idproveedor, identificador, nombre, contacto, marca FROM proveedor";
 
         try (Connection con = ConnectionManager.getConnection();
              Statement st = con.createStatement();
@@ -37,6 +38,7 @@ public class ProveedorDAO {
             while (rs.next()) {
                 Proveedor p = new Proveedor();
                 p.setId(rs.getInt("idproveedor"));
+                p.setIdentificador(rs.getString("identificador"));
                 p.setNombre(rs.getString("nombre"));
                 p.setContacto(rs.getString("contacto"));
                 p.setMarca(rs.getString("marca"));
@@ -60,7 +62,7 @@ public class ProveedorDAO {
 
     public List<Proveedor> buscar(String parametro) throws Exception {
         List<Proveedor> lista = new ArrayList<>();
-        String sql = "SELECT idproveedor, nombre,marca, contacto FROM proveedor WHERE nombre LIKE ? OR CAST(idproveedor AS CHAR) = ?";
+        String sql = "SELECT idproveedor, identificador, nombre,marca, contacto FROM proveedor WHERE nombre LIKE ? OR CAST(idproveedor AS CHAR) = ?";
         try (Connection con = ConnectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, "%" + parametro + "%");
@@ -69,6 +71,7 @@ public class ProveedorDAO {
                 while(rs.next()){
                     Proveedor p = new Proveedor();
                     p.setId(rs.getInt("idproveedor"));
+                    p.setIdentificador(rs.getString("identificador"));
                     p.setNombre(rs.getString("nombre"));
                     p.setMarca(rs.getString("marca"));
                     p.setContacto(rs.getString("contacto"));

@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Proveedores | Punto de Venta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <h:outputStylesheet library="" name="inventario.css"/>
+</h:head>
+
+<h:body styleClass="theme-#{configuracionBean.tema}">
+
+    <div class="layout">
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand-icon">
+                    <i class="pi pi-shop"></i>
+                </div>
+                <span class="brand-text">Punto de Venta</span>
+
+                <button type="button"
+                        class="sidebar-toggle"
+                        onclick="toggleSidebar()"
+                        title="Contraer menú">
+                    <i class="pi pi-bars"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">MENU PRINCIPAL</span>
+
+                <nav class="sidebar-nav">
+
+                    <a href="Inventario.xhtml" class="nav-link"
+                       title="Inventario">
+                        <i class="pi pi-box"></i>
+                        <span>Inventario</span>
+                    </a>
+
+                    <a href="usuarios.xhtml" class="nav-link"
+                       title="Usuarios">
+                        <i class="pi pi-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+
+                    <a href="proveedores.xhtml" class="nav-link active"
+                       title="Proveedores">
+                        <i class="pi pi-truck"></i>
+                        <span>Proveedores</span>
+                    </a>
+
+                    <a href="movimientos.xhtml" class="nav-link"
+                       title="Movimientos">
+                        <i class="pi pi-sync"></i>
+                        <span>Movimientos</span>
+                    </a>
+
+                    <a href="configuracion.xhtml" class="nav-link"
+                       title="Configuración">
+                        <i class="pi pi-cog"></i>
+                        <span>Configuración</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <i class="pi pi-shield"></i>
+                <span class="footer-text">Menu de administrador</span>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <h:form id="formUsuario">
+
+                <p:growl id="growl"
+                         showDetail="true"
+                         life="3500"/>
+
+                <header class="topbar">
+
+                    <div class="topbar-left">
+                        <span class="breadcrumb">Gestion / Proveedores</span>
+                        <h1>Proveedores</h1>
+                        <p>Administra y consulta los proveedores registrados</p>
+                    </div>
+
+                    <div class="topbar-right">
+
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <i class="pi pi-user"></i>
+                            </div>
+
+                            <div class="user-details">
+                                <span class="user-label">Sesion activa</span>
+                                <strong>#{loginUI.usuarioLogeado.nombre}</strong>
+                            </div>
+                        </div>
+
+                        <p:commandButton icon="pi pi-sign-out"
+                                         title="Cerrar sesión"
+                                         action="#{loginUI.logout}"
+                                         immediate="true"
+                                         ajax="false"
+                                         styleClass="logout-button"/>
+
+                    </div>
+
+                </header>
+
+                <section class="content-section">
+
+
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Proveedores</h2>
+                            <p>Consulta y gestiona los proveedores</p>
+                        </div>
+
+                        <p:commandButton value="Registrar Proveedor"
+                                         icon="pi pi-plus"
+                                         type="button"
+                                         onclick="PF('dlgAgregar').show()"
+                                         styleClass="save-button"/>
+                    </div>
+
+                    <div class="toolbar">
+
+                        <div class="search-container">
+
+                            <i class="pi pi-search"></i>
+
+                            <p:inputText id="busqueda"
+                                         value="#{proveedorBean.busqueda}"
+                                         placeholder="Buscar por identificador o nombre"
+                                         styleClass="search-input"
+                                         onkeypress="if(event.keyCode === 13){return false;}"/>
+
+                            <p:commandButton icon="pi pi-search"
+                                             title="Buscar proveedor"
+                                             action="#{proveedorBean.buscarProveedor()}"
+                                             process="@this busqueda"
+                                             update="tablaProveedores growl"
+                                             styleClass="search-button"/>
+
+                        </div>
+
+                        <p:commandButton value="Actualizar"
+                                         icon="pi pi-refresh"
+                                         action="#{proveedorBean.cargarProveedores()}"
+                                         process="@this"
+                                         update="tablaProveedores growl"
+                                         styleClass="refresh-button"/>
+
+                    </div>
+                    <div class="table-container">
+
+                        <p:dataTable id="tablaProveedores"
+                                     value="#{proveedorBean.listaProveedores}"
+                                     var="proveedor"
+                                     selection="#{proveedorBean.proveedorSeleccionado}"
+                                     selectionMode="single"
+                                     rowKey="#{usuario.id}"
+                                     paginator="true"
+                                     rows="10"
+                                     paginatorPosition="bottom"
+                                     emptyMessage="No hay Proovedores registrados."
+                                     reflow="true"
+                                     styleClass="inventory-table">
+
+                            <p:ajax event="rowSelect"
+                                    update="tablaProveedores"/>
+
+                            <p:ajax event="rowUnselect"
+                                    update="tablaProveedores"/>
+
+
+                            <p:column headerText="Identificador"
+                                      sortBy="#{proveedor.identificador}">
+                                <span class="user-code">
+                                    #{proveedor.identificador}
+                                </span>
+                            </p:column>
+
+
+                            <p:column headerText="Nombre"
+                                      sortBy="#{proveedor.nombre}">
+                                <h:outputText value="#{proveedor.nombre}"
+                                              styleClass="user-name"/>
+                            </p:column>
+
+
+                            <p:column headerText="Telefono">
+                                <h:outputText value="#{proveedor.contacto}"/>
+                            </p:column>
+
+                            <p:column headerText= "Marca">
+                                <h:outputText value="#{proveedor.marca}"/>
+                            </p:column>
+
+
+                            <p:column headerText="Acciones"
+                                      styleClass="actions-column">
+
+                                <div class="action-buttons">
+
+                                    <p:commandButton icon="pi pi-pencil"
+                                                     title="Editar proveedor"
+                                                     action="#{proveedorBean.prepararModificacion(proveedor)}"
+                                                     process="@this"
+                                                     update=":formUsuario:formModificar :formUsuario:growl"
+                                                     oncomplete="if (!args.validationFailed) PF('dlgModificar').show()"
+                                                     styleClass="icon-button edit-icon"/>
+
+                                    <p:commandButton icon="pi pi-trash"
+                                                     title="Eliminar Proveedor"
+                                                     action="#{proveedorBean.eliminarProveedor(proveedor)}"
+                                                     process="@this"
+                                                     update=":formUsuario:growl"
+                                                     oncomplete="PF('confirmDialog').show()"
+                                                     styleClass="icon-button delete-icon"/>
+
+                                </div>
+
+                            </p:column>
+
+                        </p:dataTable>
+
+                    </div>
+
+                </section>
+
+
+                <p:dialog header="Registrar Proveedor"
+                          widgetVar="dlgAgregar"
+                          modal="true"
+                          responsive="true"
+                          resizable="false"
+                          closable="true"
+                          width="500"
+                          styleClass="custom-dialog">
+
+                    <div class="dialog-description">
+                        Ingrese todos los datos necesarios para registrar el proveedor
+                    </div>
+
+                    <p:outputPanel id="formAgregar">
+
+                        <div class="dialog-form">
+
+                            <div class="form-field">
+                                <p:outputLabel for="nuevoNombre"
+                                               value="Nombre del proveedor"/>
+                                <p:inputText id="nuevoNombre"
+                                             value="#{proveedorBean.proveedor.nombre}"
+                                             required="true"
+                                             requiredMessage="Ingresa el nombre del usuario"
+                                             placeholder="Ej. Eduardo..."/>
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel for="nuevopassword"
+                                               value="Contacto"/>
+                                <p:inputText id="nuevopassword"
+                                             value="#{proveedorBean.proveedor.contacto}"
+                                             required="true"
+                                             requiredMessage="Ingrese el contacto del proveedor"
+                                />
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel for="marcaProv"
+                                               value="Marca"/>
+                                <p:inputText id = "marcaProv"
+                                             value="#{proveedorBean.proveedor.marca}"
+                                             required="true"
+                                             requiredMessage="Ingrese la marca del proveedor"
+                                             placeholder="Ej.. Barcel"/>
+
+                            </div>
+
+
+
+                        </div>
+
+                        <div class="dialog-actions">
+
+                            <p:commandButton value="Cancelar"
+                                             type="button"
+                                             onclick="PF('dlgAgregar').hide()"
+                                             styleClass="cancel-button"/>
+
+                            <p:commandButton value="Registrar Proveedor"
+                                             icon="pi pi-check"
+                                             action="#{proveedorBean.registrar()}"
+                                             process="@this formAgregar"
+                                             update="growl tablaProveedores"
+                                             oncomplete="if (!args.validationFailed) PF('dlgAgregar').hide()"
+                                             styleClass="save-button"/>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                </p:dialog>
+
+
+                <p:dialog header="Editar Proveedor"
+                          widgetVar="dlgModificar"
+                          modal="true"
+                          responsive="true"
+                          resizable="false"
+                          width="500"
+                          styleClass="custom-dialog">
+
+                    <p:outputPanel id="formModificar">
+
+                        <div class="dialog-description">
+                            Modificacion del Proveedor
+                        </div>
+
+                        <h:panelGroup layout="block"
+                                      styleClass="dialog-form"
+                                      rendered="#{not empty proveedorBean.proveedorSeleccionado}">
+
+
+
+
+                            <div class="form-field">
+                                <p:outputLabel value="Nombre del proovedor"/>
+                                <p:inputText
+                                        value="#{proveedorBean.proveedorSeleccionado.nombre}"
+                                        required="true"
+                                        requiredMessage="Ingresa el nombre del proveedor"/>
+                            </div>
+
+                            <div class="form-field">
+                                <p:outputLabel value="Contacto"/>
+                                <p:inputText
+                                        value="#{proveedorBean.proveedorSeleccionado.contacto}"
+                                        required="true"
+                                        requiredMessage="Ingrese un numero de contacto del proveedor."/>
+                            </div>
+
+                            <div class = "form-field">
+                                <p:outputLabel value="Marca"/>
+                                <p:inputText
+                                    value="#{proveedorBean.proveedorSeleccionado.marca}"
+                                    required="true"
+                                    requiredMessage="Ingrese la marca del proveedor"/>
+                            </div>
+
+
+                        </h:panelGroup>
+
+                        <div class="dialog-actions">
+
+                            <p:commandButton value="Cancelar"
+                                             type="button"
+                                             onclick="PF('dlgModificar').hide()"
+                                             styleClass="cancel-button"/>
+
+                            <p:commandButton value="Guardar cambios"
+                                             icon="pi pi-check"
+                                             action="#{proveedorBean.guardarModificacion()}"
+                                             process="@this formModificar"
+                                             update="tablaProveedores growl"
+                                             oncomplete="if (!args.validationFailed) PF('dlgModificar').hide()"
+                                             styleClass="save-button"/>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                </p:dialog>
+
+                <p:confirmDialog header="Eliminar Proveedor"
+                                 widgetVar="confirmDialog"
+                                 modal="true"
+                                 showEffect="fade"
+                                 hideEffect="fade"
+                                 responsive="true"
+                                 width="400"
+                                 message="= ¿Segur@ que desea eliminar el Proveedor seleccionado? Es una accion irreversible"
+                                 icon="pi pi-exclamation-triangle">
+
+                    <div class="dialog-actions">
+
+                        <p:commandButton value="Cancelar"
+                                         type="button"
+                                         onclick="PF('confirmDialog').hide()"
+                                         styleClass="cancel-button"/>
+
+                        <p:commandButton value="Sí, eliminar"
+                                         icon="pi pi-trash"
+                                         action="#{proveedorBean.eliminarProveedor(productoBean)}"
+                                         process="@this"
+                                         update="tablaProveedores growl"
+                                         oncomplete="PF('confirmDialog').hide()"
+                                         styleClass="delete-confirm-button"/>
+
+                    </div>
+
+                </p:confirmDialog>
+
+            </h:form>
+
+        </main>
+
+    </div>
+
+
+    <h:outputScript target="body">
+        function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('collapsed');
+        }
+    </h:outputScript>
+
+</h:body>
+</html>
